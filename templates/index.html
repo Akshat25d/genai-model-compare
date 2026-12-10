@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" onsubmit="this.querySelector('button').textContent='Comparing…'">
+  <input name="question" value="{{ question }}" placeholder="Ask an AI question" required>
+  <select name="level">
+    {% for option in ["beginner", "intermediate", "expert"] %}
+      <option {% if option == level %}selected{% endif %}>{{ option }}</option>
+    {% endfor %}
+  </select>
+  <button>Compare</button>
+</form>
+
+{% if results %}
+  {% set fastest = results|selectattr("ok")|map(attribute="seconds")|min %}
+  <h2>{{ question }}</h2>
+
+  <div class="cards">
+  {% for result in results %}
+    <article class="card c{{ loop.index }}">
+      <h3>{{ result.label }}
+        {% if result.ok and result.seconds == fastest %}<span>⚡ Fastest</span>{% endif %}
+      </h3>
+      {% if result.ok %}
+        <p>{{ result.data.answer }}</p>
+        <ul>{% for point in result.data.key_points %}<li>{{ point }}</li>{% endfor %}</ul>
+      {% else %}
+        <p>Could not produce a valid answer.</p>
+      {% endif %}
+    </article>
+  {% endfor %}
+  </div>
+
+  <table>
+    <tr><th>Model</th><th>Status</th><th>Seconds</th><th>Key points</th></tr>
+    {% for result in results %}
+    <tr>
+      <td>{{ result.label }}</td>
+      <td>{{ "✅ OK" if result.ok else "❌ Failed" }}</td>
+      <td>{{ result.seconds }}</td>
+      <td>{{ result.data.key_points|length if result.ok else "-" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+{% endif %}
+{% endblock %}

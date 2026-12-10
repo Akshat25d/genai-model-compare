@@ -1,0 +1,4 @@
+flask
+langchain-core
+langchain-ollama
+pydantic
